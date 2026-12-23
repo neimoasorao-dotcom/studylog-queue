@@ -3495,6 +3495,505 @@
         padding: 4px 16px 14px;
       }
     }
+
+    /* ============================================================
+       v23 Deep Analytics (Plan 1: 3-SubView Cross-Jump Architecture)
+       ============================================================ */
+    :root {
+      --bg-warning-subtle: rgba(217, 119, 6, 0.10);
+      --heat-0: #F4F4F5;
+      --heat-1: #DBEAFE;
+      --heat-2: #93C5FD;
+      --heat-3: #3B82F6;
+      --heat-4: #1D4ED8;
+      --heat-goal: #16A34A;
+    }
+
+    [data-theme="dark"] {
+      --bg-warning-subtle: rgba(245, 158, 11, 0.14);
+      --heat-0: #1C1D22;
+      --heat-1: #172554;
+      --heat-2: #1E40AF;
+      --heat-3: #2563EB;
+      --heat-4: #60A5FA;
+      --heat-goal: #22C55E;
+    }
+
+    .header-view-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      margin-left: 4px;
+    }
+
+    .header-view-btn {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+      white-space: nowrap;
+    }
+
+    .header-view-btn:hover { color: var(--text-primary); }
+    .header-view-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+      font-weight: 600;
+    }
+
+    .header-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .header-live-pill:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .header-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-success);
+      flex-shrink: 0;
+    }
+
+    .header-live-pill.is-break .header-live-dot { background: var(--status-warning); }
+    .header-live-pill.is-paused .header-live-dot { background: var(--text-muted); }
+    .header-live-pill.hidden, .analytics-view.hidden, .workspace.hidden { display: none !important; }
+
+    .analytics-view {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--bg-canvas);
+    }
+
+    .da-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+    }
+
+    .da-topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-default);
+      margin-bottom: 16px;
+    }
+
+    .da-subtabs {
+      display: inline-flex;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .da-subtab {
+      padding: 8px 14px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: color 120ms ease, border-color 120ms ease;
+    }
+
+    .da-subtab:hover { color: var(--text-primary); }
+    .da-subtab.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .da-seg {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+
+    .da-seg-btn {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .da-seg-btn:hover { color: var(--text-primary); }
+    .da-seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+      font-weight: 600;
+    }
+
+    .da-summary-band {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .da-summary-band.cols-4 {
+      grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    }
+
+    .da-sb-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .da-sb-cell:last-child { border-right: none; }
+    .da-sb-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    .da-sb-hero { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+    .da-sb-val { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .da-sb-meta { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .da-delta-pos { color: var(--status-success); font-weight: 600; }
+    .da-delta-neg { color: var(--status-danger); font-weight: 600; }
+
+    .da-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-panel);
+      padding: 16px 18px;
+    }
+
+    .da-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .da-panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .da-panel-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .da-grid-2 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .da-c-split {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .da-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .da-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .da-badge-danger { background: var(--bg-danger-subtle); color: var(--status-danger); }
+    .da-badge-warn { background: var(--bg-warning-subtle); color: var(--status-warning); }
+    .da-badge-ok { background: var(--status-success-subtle); color: var(--status-success); }
+    .da-badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .da-mat-list { display: flex; flex-direction: column; gap: 4px; }
+    .da-mat-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .da-mat-row:hover { background: var(--bg-subtle); }
+    .da-mat-row.active { background: var(--bg-accent-subtle); border-color: var(--accent-primary); }
+    .da-mat-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .da-mat-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .da-mat-right { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; }
+    .da-bar-track { grid-column: 1 / -1; height: 5px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+    .da-bar-fill { height: 100%; border-radius: 99px; }
+
+    .da-chart-svg { width: 100%; display: block; overflow: visible; }
+    .da-bar-hit { cursor: pointer; transition: opacity 100ms ease; }
+    .da-bar-hit:hover { opacity: 0.78; }
+
+    body.is-analytics-view #hiddenPanelsBtn { display: none !important; }
+
+    .da-hm-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .da-hm-board {
+      display: inline-grid;
+      grid-template-columns: 20px auto;
+      grid-template-rows: 16px auto;
+      gap: 4px 6px;
+      align-items: start;
+    }
+    .da-hm-months {
+      grid-column: 2;
+      grid-row: 1;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 14px;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      line-height: 14px;
+    }
+    .da-hm-month-lbl { white-space: nowrap; overflow: visible; }
+    .da-hm-dows {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 14px);
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 14px;
+      text-align: right;
+      user-select: none;
+    }
+    .da-hm-grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: inline-grid;
+      grid-template-rows: repeat(7, 14px);
+      grid-auto-flow: column;
+      grid-auto-columns: 14px;
+      gap: 3px;
+    }
+    .da-hm-spacer { width: 14px; height: 14px; pointer-events: none; }
+    .da-hm-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 90ms ease, border-color 90ms ease;
+    }
+    .da-hm-cell:hover { transform: scale(1.18); border-color: var(--text-primary); z-index: 2; }
+    .da-hm-cell.selected { outline: 2px solid var(--text-primary); outline-offset: 1px; z-index: 3; }
+    .da-hm-cell.goal-dot::after {
+      content: '';
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--heat-goal);
+    }
+    .da-hm-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+    .da-hm-swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+    .da-mini-tl {
+      height: 22px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .da-mini-seg { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; min-width: 3px; }
+    .da-mini-seg.is-break {
+      background: repeating-linear-gradient(-45deg, var(--bg-surface), var(--bg-surface) 3px, var(--border-strong) 3px, var(--border-strong) 5px) !important;
+      border: 1px dashed var(--border-strong);
+    }
+    .da-mini-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 10px; }
+
+    .da-session-list { display: flex; flex-direction: column; border-top: 1px solid var(--border-default); }
+    .da-session-item { padding: 9px 4px; border-bottom: 1px solid var(--border-default); display: flex; flex-direction: column; gap: 4px; }
+    .da-session-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .da-session-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .da-link-btn {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .da-link-btn:hover { color: var(--accent-primary); text-decoration: underline; }
+    .da-session-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+    .da-amount-chip {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .da-search {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-default);
+      background: var(--bg-canvas);
+      font-size: 12px;
+      width: 220px;
+      max-width: 100%;
+    }
+    .da-search::placeholder { color: var(--text-muted); }
+
+    .da-stale-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .da-pill-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-accent-subtle);
+      color: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
+      white-space: nowrap;
+    }
+    .da-pill-btn:hover { background: var(--accent-primary); color: var(--accent-text); }
+
+    .da-step-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .da-step-btn:hover:not(:disabled) { background: var(--bg-subtle); color: var(--text-primary); }
+    .da-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .da-edit-mini {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .da-edit-mini:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border-color: var(--border-default);
+    }
+    .da-more-wrap {
+      padding-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .da-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 300;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      line-height: 1.45;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      display: none;
+      max-width: 280px;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 960px) {
+      .da-wrap { padding: 14px 16px 28px; }
+      .da-summary-band { grid-template-columns: 1.4fr 1fr 1fr; }
+      .da-summary-band.cols-4 { grid-template-columns: 1fr 1fr; }
+      .da-sb-cell { border-bottom: 1px solid var(--border-default); }
+      .da-grid-2, .da-c-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .header { padding: 0 10px; gap: 6px; }
+      .header-left { gap: 6px; }
+      .header-right { gap: 5px; }
+      .brand > span:not(.brand-dot) { display: none; }
+      .header-view-switch { margin-left: 0; }
+      .header-view-btn { padding: 0 8px; font-size: 11.5px; }
+      .header-live-pill { padding: 0 7px; font-size: 11px; gap: 4px; }
+      #pipToggleBtn { display: none; }
+      .queue-trigger { padding: 0 8px; gap: 5px; font-size: 11.5px; }
+      .da-wrap { padding: 12px 12px 24px; }
+      .da-panel { padding: 13px 13px; }
+      .da-summary-band { grid-template-columns: 1fr 1fr; }
+      .da-summary-band .da-sb-cell:first-child { grid-column: 1 / -1; border-right: none; }
+      .header-today { display: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -3505,10 +4004,18 @@
         <span id="brandDot" class="brand-dot" aria-hidden="true"></span>
         <span>StudyLog Queue</span>
       </div>
+      <div class="header-view-switch" role="tablist" aria-label="画面切替">
+        <button id="navTimerViewBtn" class="header-view-btn active" type="button" role="tab" aria-selected="true">タイマー</button>
+        <button id="navAnalyticsViewBtn" class="header-view-btn" type="button" role="tab" aria-selected="false" title="詳細分析を開く (A)">分析</button>
+      </div>
       <span id="headerTodayText" class="header-today tabular">今日 0分</span>
     </div>
 
     <div class="header-right">
+      <button id="headerLiveTimerPill" class="header-live-pill hidden" type="button" title="タイマー画面に戻る">
+        <span class="header-live-dot" aria-hidden="true"></span>
+        <span id="headerLiveTimerText">00:00:00</span>
+      </button>
       <button id="hiddenPanelsBtn" class="hidden-panels-btn hidden" type="button" aria-haspopup="true" aria-expanded="false" title="非表示の要素を再表示">
         <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
@@ -3601,7 +4108,7 @@
   </header>
 
   <!-- Workspace Split: Main Focus + Right Analytics Rail -->
-  <div class="workspace">
+  <div id="timerWorkspace" class="workspace">
     <div class="workspace-main">
       <!-- Center Full-Canvas Focus Stage -->
       <main id="focusStage" class="stage" data-timer-style="standard">
@@ -3881,6 +4388,12 @@
     </aside>
   </div>
 
+  <!-- Deep Analytics View (Plan 1: 3-SubView Cross-Jump) -->
+  <section id="analyticsView" class="analytics-view hidden" aria-label="長期学習分析">
+    <div id="analyticsViewRoot" class="da-wrap"></div>
+  </section>
+  <div id="daTooltip" class="da-tooltip" role="tooltip"></div>
+
   <!-- Slide-Over Transfer Queue Drawer -->
   <div id="queueDrawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="queueDrawerTitle">
     <aside class="drawer">
@@ -4060,6 +4573,7 @@
         <div class="shortcut-row"><span>計測を終了して記録モーダルを開く</span><span class="shortcut-keys"><span class="kbd">Enter</span> / <span class="kbd">S</span></span></div>
         <div class="shortcut-row"><span>休憩を開始（進行中は自動保存）／休憩中に破棄</span><span class="shortcut-keys"><span class="kbd">B</span></span></div>
         <div class="shortcut-row"><span>始め忘れた分を追加してさかのぼり開始</span><span class="shortcut-keys"><span class="kbd">R</span></span></div>
+        <div class="shortcut-row"><span>タイマー／詳細分析を切替</span><span class="shortcut-keys"><span class="kbd">A</span></span></div>
         <div class="shortcut-row"><span>転記リストドロワーを開閉</span><span class="shortcut-keys"><span class="kbd">Q</span></span></div>
         <div class="shortcut-row"><span>セッション別／教材別合算を切替</span><span class="shortcut-keys"><span class="kbd">G</span></span></div>
         <div class="shortcut-row"><span>記録を手動で追加</span><span class="shortcut-keys"><span class="kbd">M</span></span></div>
@@ -4111,14 +4625,23 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="backupTextarea">手動JSONデータ（コピーして保存、または貼り付けて復元）</label>
-        <textarea id="backupTextarea" class="form-textarea mono" style="min-height:110px;font-size:12px;"></textarea>
+        <label class="form-label" for="backupTextarea">手動JSONデータ（コピー／ファイル読込・貼り付け）</label>
+        <textarea id="backupTextarea" class="form-textarea mono" style="min-height:110px;font-size:12px;" placeholder="Studyplusから出力した差分JSONまたはバックアップJSONを貼り付けてください"></textarea>
+        <div id="backupMergePreview" class="tabular" style="display:none;margin-top:6px;padding:7px 10px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border-default);font-size:12px;color:var(--text-primary);line-height:1.45;"></div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;line-height:1.45;">
+          <strong>差分で追記</strong>：既存データを残したまま重複を除いて追加します（おすすめ）／<strong>全置換復元</strong>：現在の記録を丸ごと置き換えます。
+        </div>
       </div>
-      <div class="modal-footer spread">
-        <button id="backupCopyBtn" class="btn btn-secondary" type="button">コピー</button>
-        <div style="display:flex;gap:8px;">
+      <div class="modal-footer spread" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="backupCopyBtn" class="btn btn-secondary btn-sm" type="button">コピー</button>
+          <button id="backupLoadFileBtn" class="btn btn-secondary btn-sm" type="button">ファイル読込</button>
+          <input id="backupFileInput" type="file" accept=".json,application/json" style="display:none;">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="backupCancelBtn" class="btn btn-secondary" type="button">閉じる</button>
-          <button id="backupImportBtn" class="btn btn-secondary" type="button">このJSONで復元</button>
+          <button id="backupImportBtn" class="btn btn-secondary" type="button" title="既存データをすべて置き換えて復元します">全置換復元</button>
+          <button id="backupMergeBtn" class="btn btn-primary" type="button" title="既存データを残したまま重複を除いて差分だけ追記します">差分で追記</button>
         </div>
       </div>
     </div>
@@ -5904,6 +6427,7 @@
           const t = updateTimerVisuals(getBreakElapsedMs());
           document.title = '[休憩] ' + t.full + ' — StudyLog Queue';
           updatePipDisplay();
+          updateHeaderLiveTimerPill();
           return;
         }
         const t = updateTimerVisuals(getElapsedMs());
@@ -5912,6 +6436,7 @@
           document.title = t.full + ' ' + (mat ? mat.name : '') + ' — StudyLog Queue';
         }
         updatePipDisplay();
+        updateHeaderLiveTimerPill();
       }
 
       // Modals
@@ -6065,6 +6590,7 @@
         document.getElementById('ghAutoSyncCheck').checked = ghSyncConfig.autoSync !== false;
         updateGhSyncStatusUI();
         document.getElementById('backupTextarea').value = JSON.stringify(buildBackupPayload(), null, 2);
+        updateBackupMergePreview();
         document.getElementById('backupModalBackdrop').classList.remove('hidden');
       }
 
@@ -7587,6 +8113,10 @@
         renderTimeline();
         renderAnalytics();
         updatePipDisplay();
+        updateHeaderLiveTimerPill();
+        if (daState.activeView === 'analytics') {
+          renderDeepAnalytics();
+        }
       }
 
       // Always-on-Top Floating Mini-Window (Document PiP -> Canvas Video PiP fallback for file://)
@@ -8294,6 +8824,369 @@
         updateGhSyncStatusUI();
         showToast('GitHub連携を解除しました');
       });
+      function normalizeNameKey(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function normalizeTimeHM(val) {
+        const s = String(val || '').trim();
+        if (!s) return '';
+        const m = s.match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return '';
+        let h = parseInt(m[1], 10);
+        let min = parseInt(m[2], 10);
+        if (!Number.isFinite(h) || !Number.isFinite(min)) return '';
+        if (h >= 24) {
+          return '23:59';
+        }
+        if (h < 0 || min < 0 || min >= 60) return '';
+        return pad2(h) + ':' + pad2(min);
+      }
+
+      function mergeImportPayload(parsed, dryRun) {
+        const nowTs = Date.now();
+        const isDry = Boolean(dryRun);
+        const incomingMats = Array.isArray(parsed.materials) ? parsed.materials : [];
+        const incomingLogs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        const incomingBreaks = Array.isArray(parsed.breaks) ? parsed.breaks : [];
+
+        // Work on shallow copies during dryRun so state is never mutated
+        const targetMats = isDry ? state.materials.map(function (m) { return Object.assign({}, m); }) : state.materials;
+        const targetLogs = isDry ? state.logs.map(function (l) { return Object.assign({}, l); }) : state.logs;
+        const targetBreaks = isDry ? state.breaks.map(function (b) { return Object.assign({}, b); }) : state.breaks;
+
+        // 1. Merge materials by normalized name (reuse existing id to prevent duplicates)
+        const existingMatById = new Map();
+        const existingMatByName = new Map();
+        targetMats.forEach(function (m) {
+          if (!m || !m.id) return;
+          existingMatById.set(m.id, m);
+          const nk = normalizeNameKey(m.name);
+          if (nk && !existingMatByName.has(nk)) existingMatByName.set(nk, m);
+        });
+
+        const incomingMatIdMap = new Map();
+        let addedMaterials = 0;
+
+        incomingMats.forEach(function (im) {
+          if (!im || typeof im !== 'object') return;
+          const rawName = String(im.name || '').trim();
+          if (!rawName) return;
+          const nk = normalizeNameKey(rawName);
+          const existing = existingMatByName.get(nk) || (im.id ? existingMatById.get(im.id) : null);
+          if (existing) {
+            if (im.id) incomingMatIdMap.set(im.id, existing);
+            return;
+          }
+          let newId = (im.id && !existingMatById.has(im.id)) ? String(im.id) : uid('mat');
+          while (existingMatById.has(newId)) newId = uid('mat');
+          const matObj = {
+            id: newId,
+            name: rawName,
+            unit: String(im.unit || ''),
+            color: String(im.color || COLORS[targetMats.length % COLORS.length]),
+            updatedAt: Number(im.updatedAt) || nowTs
+          };
+          targetMats.push(matObj);
+          existingMatById.set(matObj.id, matObj);
+          if (nk) existingMatByName.set(nk, matObj);
+          if (im.id) incomingMatIdMap.set(im.id, matObj);
+          if (!isDry) clearTombstone('materials', matObj.id);
+          addedMaterials++;
+        });
+
+        // 2. Merge logs with externalId + startTime (±2m edit update) + content (±5m exact-minute dup) matching
+        if (!isDry) lastUndoSnapshot = JSON.stringify(state.logs);
+        const existingLogById = new Map();
+        const existingLogByExtId = new Map();
+        targetLogs.forEach(function (l) {
+          if (!l) return;
+          if (l.id) existingLogById.set(l.id, l);
+          if (l.externalId) existingLogByExtId.set(String(l.externalId), l);
+        });
+
+        let addedLogs = 0;
+        let updatedLogs = 0;
+        let skippedLogs = 0;
+
+        incomingLogs.forEach(function (il) {
+          if (!il || typeof il !== 'object') {
+            skippedLogs++;
+            return;
+          }
+          const dateStr = String(il.date || '').trim();
+          const mins = Math.round(Number(il.minutes) || 0);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || mins <= 0) {
+            skippedLogs++;
+            return;
+          }
+
+          let mat = (il.materialId && incomingMatIdMap.get(il.materialId)) ||
+                    (il.materialId && existingMatById.get(il.materialId)) ||
+                    (il.materialName ? existingMatByName.get(normalizeNameKey(il.materialName)) : null);
+          if (!mat && il.materialName) {
+            const mName = String(il.materialName).trim();
+            const mId = uid('mat');
+            mat = {
+              id: mId,
+              name: mName,
+              unit: '',
+              color: String(il.materialColor || COLORS[targetMats.length % COLORS.length]),
+              updatedAt: nowTs
+            };
+            targetMats.push(mat);
+            existingMatById.set(mat.id, mat);
+            existingMatByName.set(normalizeNameKey(mName), mat);
+            addedMaterials++;
+          }
+
+          const matId = mat ? mat.id : String(il.materialId || '');
+          const matName = mat ? mat.name : String(il.materialName || '不明な教材');
+          const matColor = mat ? mat.color : String(il.materialColor || '#71717A');
+          const matNameKey = normalizeNameKey(matName);
+
+          const startTime = normalizeTimeHM(il.startTime);
+          let endTime = normalizeTimeHM(il.endTime);
+          if (startTime && !endTime) {
+            const sMin = parseHMToMinutes(startTime);
+            if (sMin !== null) {
+              const eMin = Math.min(23 * 60 + 59, sMin + mins);
+              endTime = pad2(Math.floor(eMin / 60)) + ':' + pad2(eMin % 60);
+            }
+          }
+          const amount = String(il.amount || '').trim();
+          const memo = String(il.memo || '').trim();
+          const extId = il.externalId ? String(il.externalId).trim() : '';
+          const incomingUpdatedAt = Number(il.updatedAt) || Number(il.createdAt) || 0;
+
+          // Match Priority A: externalId (Studyplus native record ID or deterministic key)
+          let matchedLog = extId ? existingLogByExtId.get(extId) : null;
+
+          // Match Priority B: same date + same material + startTime within ±2 min (catches Studyplus duration/amount/memo edits)
+          const ilStartMin = startTime ? parseHMToMinutes(startTime) : null;
+          if (!matchedLog) {
+            for (let i = 0; i < targetLogs.length; i++) {
+              const ex = targetLogs[i];
+              if (!ex || ex.date !== dateStr) continue;
+              const exMatMatch = (matId && ex.materialId === matId) ||
+                                 (matNameKey && normalizeNameKey(ex.materialName) === matNameKey);
+              if (!exMatMatch) continue;
+
+              const exStartMin = ex.startTime ? parseHMToMinutes(ex.startTime) : null;
+              const exMins = Math.round(Number(ex.minutes) || 0);
+
+              if (ilStartMin !== null && exStartMin !== null) {
+                const diffMin = Math.abs(ilStartMin - exStartMin);
+                if (diffMin <= 2 || (diffMin <= 5 && exMins === mins)) {
+                  matchedLog = ex;
+                  break;
+                }
+              } else if (ilStartMin === null && exStartMin === null && exMins === mins) {
+                if (String(ex.amount || '').trim() === amount && String(ex.memo || '').trim() === memo) {
+                  matchedLog = ex;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (matchedLog) {
+            const exMins = Math.round(Number(matchedLog.minutes) || 0);
+            const exAmount = String(matchedLog.amount || '').trim();
+            const exMemo = String(matchedLog.memo || '').trim();
+            const exEnd = String(matchedLog.endTime || '').trim();
+            const contentChanged = (exMins !== mins) || (exEnd !== endTime) || (exAmount !== amount) || (exMemo !== memo);
+            const needsExtId = Boolean(extId && !matchedLog.externalId);
+
+            if (contentChanged) {
+              matchedLog.minutes = mins;
+              if (startTime) matchedLog.startTime = startTime;
+              if (endTime) matchedLog.endTime = endTime;
+              matchedLog.amount = amount;
+              matchedLog.memo = memo;
+              if (extId) {
+                matchedLog.externalId = extId;
+                existingLogByExtId.set(extId, matchedLog);
+              }
+              if (il.recorded === true) matchedLog.recorded = true;
+              matchedLog.updatedAt = Math.max(incomingUpdatedAt, nowTs);
+              updatedLogs++;
+            } else {
+              if (needsExtId) {
+                matchedLog.externalId = extId;
+                existingLogByExtId.set(extId, matchedLog);
+              }
+              skippedLogs++;
+            }
+            return;
+          }
+
+          // Match Priority C: Exact non-sequential ID match
+          if (il.id && existingLogById.has(il.id)) {
+            const exById = existingLogById.get(il.id);
+            const exUpdatedAt = Number(exById.updatedAt) || Number(exById.createdAt) || 0;
+            if (incomingUpdatedAt > exUpdatedAt && !/^log_sp_\d+$/.test(String(il.id))) {
+              exById.materialId = matId;
+              exById.materialName = matName;
+              exById.materialColor = matColor;
+              exById.date = dateStr;
+              exById.startTime = startTime;
+              exById.endTime = endTime;
+              exById.minutes = mins;
+              exById.amount = amount;
+              exById.memo = memo;
+              if (extId) exById.externalId = extId;
+              exById.updatedAt = incomingUpdatedAt;
+              updatedLogs++;
+              return;
+            }
+          }
+
+          let newLogId = (il.id && !existingLogById.has(il.id)) ? String(il.id) : uid('log');
+          while (existingLogById.has(newLogId)) newLogId = uid('log');
+
+          const newLog = {
+            id: newLogId,
+            materialId: matId,
+            materialName: matName,
+            materialColor: matColor,
+            date: dateStr,
+            startTime: startTime,
+            endTime: endTime,
+            minutes: mins,
+            amount: amount,
+            memo: memo,
+            recorded: il.recorded !== false,
+            createdAt: Number(il.createdAt) || nowTs,
+            updatedAt: Number(il.updatedAt) || Number(il.createdAt) || nowTs
+          };
+          if (extId) newLog.externalId = extId;
+          targetLogs.push(newLog);
+          existingLogById.set(newLogId, newLog);
+          if (extId) existingLogByExtId.set(extId, newLog);
+          if (!isDry) clearTombstone('logs', newLogId);
+          addedLogs++;
+        });
+
+        // 3. Merge breaks if present
+        let addedBreaks = 0;
+        const existingBreakIds = new Set(targetBreaks.map(function (b) { return b && b.id; }));
+        incomingBreaks.forEach(function (ib) {
+          if (!ib || typeof ib !== 'object' || !ib.date) return;
+          const dupBreak = targetBreaks.some(function (eb) {
+            return eb.id === ib.id ||
+                   (eb.date === ib.date && eb.startTime === ib.startTime && eb.endTime === ib.endTime && Number(eb.minutes) === Number(ib.minutes));
+          });
+          if (dupBreak) return;
+          const newBId = (ib.id && !existingBreakIds.has(ib.id)) ? String(ib.id) : uid('brk');
+          targetBreaks.push(Object.assign({}, ib, { id: newBId, updatedAt: Number(ib.updatedAt) || nowTs }));
+          existingBreakIds.add(newBId);
+          if (!isDry) clearTombstone('breaks', newBId);
+          addedBreaks++;
+        });
+
+        if (!isDry) {
+          state.logs = sortLogsForDisplay(state.logs);
+          state.breaks = sortBreaksForDisplay(state.breaks);
+          if (!getMaterialById(state.timer.materialId) && state.materials.length > 0) {
+            state.timer.materialId = state.materials[0].id;
+          }
+        }
+
+        return {
+          addedLogs: addedLogs,
+          updatedLogs: updatedLogs,
+          skippedLogs: skippedLogs,
+          addedMaterials: addedMaterials,
+          addedBreaks: addedBreaks
+        };
+      }
+
+      function updateBackupMergePreview() {
+        const previewEl = document.getElementById('backupMergePreview');
+        const ta = document.getElementById('backupTextarea');
+        if (!previewEl || !ta) return;
+        const raw = ta.value.trim();
+        if (!raw) {
+          previewEl.style.display = 'none';
+          previewEl.textContent = '';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.logs)) {
+            previewEl.style.display = 'none';
+            return;
+          }
+          const res = mergeImportPayload(parsed, true);
+          const parts = [
+            '新規 <strong>+' + res.addedLogs + '件</strong>',
+            '更新 <strong>' + res.updatedLogs + '件</strong>',
+            '重複スキップ <strong>' + res.skippedLogs + '件</strong>'
+          ];
+          if (res.addedMaterials > 0) {
+            parts.push('新規教材 <strong>+' + res.addedMaterials + '件</strong>');
+          }
+          previewEl.innerHTML = '差分プレビュー：' + parts.join(' ／ ');
+          previewEl.style.display = 'block';
+        } catch (e) {
+          previewEl.style.display = 'none';
+        }
+      }
+
+      document.getElementById('backupLoadFileBtn').addEventListener('click', function () {
+        const fi = document.getElementById('backupFileInput');
+        if (fi) {
+          fi.value = '';
+          fi.click();
+        }
+      });
+
+      document.getElementById('backupFileInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        showInlineError('backupError', '');
+        const reader = new FileReader();
+        reader.onload = function () {
+          document.getElementById('backupTextarea').value = String(reader.result || '');
+          updateBackupMergePreview();
+          showToast('ファイル「' + file.name + '」を読み込みました。差分プレビューを確認して「差分で追記」を押してください。');
+        };
+        reader.onerror = function () {
+          showInlineError('backupError', 'ファイルの読み込みに失敗しました。');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('backupTextarea').addEventListener('input', updateBackupMergePreview);
+
+      document.getElementById('backupMergeBtn').addEventListener('click', function () {
+        showInlineError('backupError', '');
+        try {
+          const raw = document.getElementById('backupTextarea').value.trim();
+          if (!raw) {
+            showInlineError('backupError', 'JSONデータを貼り付けるか、「ファイル読込」から選択してください。');
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.logs)) {
+            showInlineError('backupError', 'JSON構造が正しくありません。"logs"（配列）を含むJSONを入力してください。');
+            return;
+          }
+          const res = mergeImportPayload(parsed);
+          saveState();
+          closeAllModals();
+          renderAll();
+          const parts = ['新規 +' + res.addedLogs + '件'];
+          if (res.updatedLogs > 0) parts.push('更新 ' + res.updatedLogs + '件');
+          if (res.skippedLogs > 0) parts.push('重複スキップ ' + res.skippedLogs + '件');
+          if (res.addedMaterials > 0) parts.push('新規教材 +' + res.addedMaterials + '件');
+          showToast('差分を追記しました（' + parts.join(' / ') + '）', true);
+        } catch (err) {
+          showInlineError('backupError', 'JSONの構文エラーで読み込めませんでした。カンマや括弧の過不足を確認してください。');
+        }
+      });
+
       document.getElementById('backupImportBtn').addEventListener('click', function () {
         showInlineError('backupError', '');
         try {
@@ -8506,6 +9399,7 @@
         closeAllModals();
         renderTimeline();
         renderAnalytics();
+        if (daState.activeView === 'analytics') renderDeepAnalytics();
         showToast('1日の目標を ' + formatMinutesHuman(mins) + ' に設定しました');
       });
 
@@ -8534,6 +9428,9 @@
           if (selectedViewDate !== null) {
             selectViewDate(null);
           }
+          if (daState.activeView === 'analytics') {
+            setMainView('timer');
+          }
           return;
         }
 
@@ -8548,6 +9445,12 @@
         if (e.key === 'k' || e.key === 'K') {
           e.preventDefault();
           openPalette();
+          return;
+        }
+
+        if (e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          setMainView(daState.activeView === 'analytics' ? 'timer' : 'analytics');
           return;
         }
 
@@ -8579,6 +9482,16 @@
           return;
         }
 
+        if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+          e.preventDefault();
+          closeMenu();
+          document.getElementById('helpModalBackdrop').classList.remove('hidden');
+          return;
+        }
+
+        if (isQueueOpen()) return;
+        if (daState.activeView === 'analytics') return;
+
         if (e.key === 't' || e.key === 'T') {
           e.preventDefault();
           const curIdx = Math.max(0, TIMER_STYLES.indexOf(state.ui.timerStyle));
@@ -8588,15 +9501,6 @@
           renderTimer();
           return;
         }
-
-        if (e.key === '?' || (e.shiftKey && e.key === '/')) {
-          e.preventDefault();
-          closeMenu();
-          document.getElementById('helpModalBackdrop').classList.remove('hidden');
-          return;
-        }
-
-        if (isQueueOpen()) return;
 
         if (e.key >= '1' && e.key <= '9') {
           const idx = parseInt(e.key, 10) - 1;
@@ -8700,6 +9604,938 @@
           pushToGithubGist(true, false, { keepalive: true });
         }
       });
+
+
+      /* ============================================================
+         v23 Deep Analytics Engine (Plan 1: 3-SubView Cross-Jump)
+         ============================================================ */
+      const daState = {
+        activeView: 'timer',      // 'timer' | 'analytics'
+        subTab: 'overview',       // 'overview' | 'calendar' | 'material'
+        period: '30d',            // '7d' | '30d' | '90d' | 'all'
+        calPeriod: '90d',         // '30d' | '90d' | '180d' | 'all'
+        matSort: 'time',          // 'time' | 'stale'
+        selectedDate: null,       // 'YYYY-MM-DD'
+        selectedMatKey: null,     // materialId or fallback name
+        matSearch: '',
+        matHistLimit: 40
+      };
+
+      function daGetGoalMinutes() {
+        return Math.max(15, Number(state.ui.dailyGoalMinutes) || 240);
+      }
+
+      function daTodayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function daAddDays(dateStr, delta) {
+        const parts = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + delta));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function daDaysDiff(a, b) {
+        return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+      }
+
+      function daGetDow(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+      }
+
+      function daFmtHM(mins) {
+        const m = Math.max(0, Math.round(Number(mins) || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (h === 0) return rem + 'm';
+        if (rem === 0) return h + 'h';
+        return h + 'h ' + String(rem).padStart(2, '0') + 'm';
+      }
+
+      function daParseStartMin(hhmm) {
+        if (!hhmm || typeof hhmm !== 'string') return null;
+        const m = hhmm.match(/^(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        const hh = Number(m[1]), mm = Number(m[2]);
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+        return hh * 60 + mm;
+      }
+
+      function daResolveMat(log) {
+        const m = log.materialId ? getMaterialById(log.materialId) : null;
+        if (m) return { key: m.id, name: m.name, color: m.color || '#2563EB' };
+        const fallbackName = log.materialName || '未分類';
+        return { key: log.materialId || ('name:' + fallbackName), name: fallbackName, color: log.materialColor || '#64748B' };
+      }
+
+      function daGetAllLogsNormalized() {
+        return (state.logs || [])
+          .filter(l => l && l.date && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && Number(l.minutes) > 0)
+          .map(l => {
+            const mat = daResolveMat(l);
+            return {
+              id: l.id,
+              date: l.date,
+              startTime: l.startTime || '',
+              endTime: l.endTime || '',
+              startMin: daParseStartMin(l.startTime),
+              minutes: Math.round(Number(l.minutes) || 0),
+              amount: l.amount || '',
+              memo: l.memo || '',
+              matKey: mat.key,
+              matName: mat.name,
+              matColor: mat.color
+            };
+          })
+          .sort((a, b) => (a.date + ' ' + a.startTime).localeCompare(b.date + ' ' + b.startTime));
+      }
+
+      function daGetDateRange(periodKey, allLogs) {
+        const today = daTodayStr();
+        let days = 30;
+        if (periodKey === '7d') days = 7;
+        else if (periodKey === '30d') days = 30;
+        else if (periodKey === '90d') days = 90;
+        else if (periodKey === '180d') days = 180;
+        else {
+          if (allLogs.length) {
+            const first = allLogs[0].date;
+            days = Math.max(7, Math.min(1095, daDaysDiff(first, today) + 1));
+          } else {
+            days = 30;
+          }
+        }
+        const dates = [];
+        for (let i = days - 1; i >= 0; i--) dates.push(daAddDays(today, -i));
+        return dates;
+      }
+
+      function daComputeStreaks(allLogs) {
+        const today = daTodayStr();
+        const byDate = {};
+        allLogs.forEach(l => { byDate[l.date] = (byDate[l.date] || 0) + l.minutes; });
+
+        let current = 0;
+        let cursor = byDate[today] > 0 ? today : daAddDays(today, -1);
+        while (byDate[cursor] > 0) {
+          current++;
+          cursor = daAddDays(cursor, -1);
+        }
+
+        const uniqueDates = Object.keys(byDate).sort();
+        let max = 0, run = 0, prev = null;
+        uniqueDates.forEach(d => {
+          if (byDate[d] > 0) {
+            if (prev && daDaysDiff(prev, d) === 1) run++;
+            else run = 1;
+            if (run > max) max = run;
+            prev = d;
+          }
+        });
+        return { current, max };
+      }
+
+      function daComputeMaterialStats(periodLogs, allLogs) {
+        const today = daTodayStr();
+        const map = new Map();
+
+        (state.materials || []).forEach(m => {
+          map.set(m.id, {
+            key: m.id,
+            name: m.name,
+            color: m.color || '#2563EB',
+            periodMins: 0,
+            periodSessions: 0,
+            allMins: 0,
+            allSessions: 0,
+            lastDate: null
+          });
+        });
+
+        allLogs.forEach(l => {
+          if (!map.has(l.matKey)) {
+            map.set(l.matKey, {
+              key: l.matKey,
+              name: l.matName,
+              color: l.matColor,
+              periodMins: 0,
+              periodSessions: 0,
+              allMins: 0,
+              allSessions: 0,
+              lastDate: null
+            });
+          }
+          const entry = map.get(l.matKey);
+          entry.allMins += l.minutes;
+          entry.allSessions += 1;
+          if (!entry.lastDate || l.date > entry.lastDate) entry.lastDate = l.date;
+        });
+
+        const totalPeriod = periodLogs.reduce((s, l) => s + l.minutes, 0) || 1;
+        periodLogs.forEach(l => {
+          const entry = map.get(l.matKey);
+          if (entry) {
+            entry.periodMins += l.minutes;
+            entry.periodSessions += 1;
+          }
+        });
+
+        return Array.from(map.values())
+          .filter(item => item.allSessions > 0 || (state.materials || []).some(m => m.id === item.key))
+          .map(item => ({
+            ...item,
+            share: periodLogs.length ? Math.round((item.periodMins / totalPeriod) * 100) : 0,
+            daysAgo: item.lastDate ? daDaysDiff(item.lastDate, today) : null
+          }));
+      }
+
+      function daRenderStaleBadge(daysAgo) {
+        if (daysAgo === null) return '<span class="da-badge da-badge-neutral">記録なし</span>';
+        if (daysAgo >= 14) return '<span class="da-badge da-badge-danger tabular">' + daysAgo + '日前</span>';
+        if (daysAgo >= 7) return '<span class="da-badge da-badge-warn tabular">' + daysAgo + '日前</span>';
+        if (daysAgo === 0) return '<span class="da-badge da-badge-ok">今日</span>';
+        return '<span class="da-badge da-badge-neutral tabular">' + daysAgo + '日前</span>';
+      }
+
+      function daRenderTrendSVG(dates, logs, opts) {
+        const goalMin = daGetGoalMinutes();
+        const { singleColor = null, clickableDate = true, height = 172, width = 960, matOrder = null } = opts || {};
+
+        // Consistent bottom-to-top material stacking order
+        const orderIndex = new Map();
+        if (Array.isArray(matOrder) && matOrder.length) {
+          matOrder.forEach((k, idx) => orderIndex.set(k, idx));
+        } else {
+          (state.materials || []).forEach((m, idx) => orderIndex.set(m.id, idx));
+        }
+
+        // Index logs by date once (O(N))
+        const logsByDate = new Map();
+        logs.forEach(l => {
+          if (!logsByDate.has(l.date)) logsByDate.set(l.date, []);
+          logsByDate.get(l.date).push(l);
+        });
+
+        const useWeekly = dates.length > 95;
+        let buckets = [];
+        if (!useWeekly) {
+          buckets = dates.map(d => {
+            const b = { label: d.slice(5), fullLabel: d, date: d, total: 0, byMat: {} };
+            const dLogs = logsByDate.get(d) || [];
+            dLogs.forEach(l => {
+              b.total += l.minutes;
+              if (!b.byMat[l.matKey]) b.byMat[l.matKey] = { key: l.matKey, name: l.matName, mins: 0, color: l.matColor };
+              b.byMat[l.matKey].mins += l.minutes;
+            });
+            return b;
+          });
+        } else {
+          for (let i = 0; i < dates.length; i += 7) {
+            const slice = dates.slice(i, i + 7);
+            const startD = slice[0], endD = slice[slice.length - 1];
+            const b = { label: startD.slice(5), fullLabel: startD + '〜' + endD, date: endD, total: 0, byMat: {} };
+            slice.forEach(d => {
+              const dLogs = logsByDate.get(d) || [];
+              dLogs.forEach(l => {
+                b.total += l.minutes;
+                if (!b.byMat[l.matKey]) b.byMat[l.matKey] = { key: l.matKey, name: l.matName, mins: 0, color: l.matColor };
+                b.byMat[l.matKey].mins += l.minutes;
+              });
+            });
+            buckets.push(b);
+          }
+        }
+
+        const goalRef = useWeekly ? goalMin * 7 : goalMin;
+        const maxVal = Math.max(singleColor ? 120 : goalRef + 60, ...buckets.map(b => b.total), 60);
+        const W = width, H = height, padL = 38, padR = 10, padT = 14, padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const step = plotW / Math.max(1, buckets.length);
+        const barW = Math.max(3, Math.min(26, step * 0.72));
+
+        let svg = '<svg class="da-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" style="height:' + height + 'px;">';
+        const ticks = [0, Math.round(maxVal / 2 / 60) * 60, Math.ceil(maxVal / 60) * 60];
+        [...new Set(ticks)].forEach(t => {
+          const y = padT + plotH - (t / maxVal) * plotH;
+          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--border-default)" stroke-width="1"/>';
+          svg += '<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--text-muted)" style="font-family:var(--font-mono)">' + Math.round(t / 60) + 'h</text>';
+        });
+
+        if (!singleColor && goalRef <= maxVal) {
+          const gy = padT + plotH - (goalRef / maxVal) * plotH;
+          svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--status-success)" stroke-width="1.2" stroke-dasharray="4 3"/>';
+          svg += '<text x="' + (W - padR) + '" y="' + (gy - 4).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="600" fill="var(--status-success)">目標 ' + daFmtHM(goalRef) + '</text>';
+        }
+
+        const labelStep = buckets.length <= 10 ? 1 : buckets.length <= 35 ? 5 : Math.max(5, Math.ceil(buckets.length / 8));
+        buckets.forEach((b, i) => {
+          const x = padL + i * step + (step - barW) / 2;
+          let yCursor = padT + plotH;
+          const segs = Object.values(b.byMat).sort((a, c) => {
+            const ia = orderIndex.has(a.key) ? orderIndex.get(a.key) : 9999;
+            const ic = orderIndex.has(c.key) ? orderIndex.get(c.key) : 9999;
+            return ia - ic || a.name.localeCompare(c.name);
+          });
+          segs.forEach(seg => {
+            const bh = (seg.mins / maxVal) * plotH;
+            yCursor -= bh;
+            svg += '<rect x="' + x.toFixed(1) + '" y="' + yCursor.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, bh).toFixed(1) + '" rx="1.5" fill="' + (singleColor || seg.color) + '" pointer-events="none"/>';
+          });
+          let tip = b.fullLabel + '：' + daFmtHM(b.total);
+          if (!singleColor && segs.length > 0) {
+            const topSegs = segs.slice().sort((a, c) => c.mins - a.mins);
+            const parts = topSegs.slice(0, 3).map(s => getShortMaterialLabel(s.name) + ' ' + daFmtHM(s.mins));
+            if (topSegs.length > 3) parts.push('他' + (topSegs.length - 3) + '件');
+            tip += '\n' + parts.join(' / ');
+          }
+          if (clickableDate && !useWeekly) tip += '\nクリックで当日詳細へ';
+          svg += '<rect class="da-bar-hit" x="' + (padL + i * step).toFixed(1) + '" y="' + padT + '" width="' + step.toFixed(1) + '" height="' + plotH + '" fill="transparent" data-da-tip="' + escapeHtml(tip) + '"' + (clickableDate && !useWeekly ? ' data-da-pick-date="' + b.date + '"' : '') + '/>';
+          if (i % labelStep === 0 || i === buckets.length - 1) {
+            svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" fill="var(--text-muted)" style="font-family:var(--font-mono)">' + b.label + '</text>';
+          }
+        });
+        svg += '</svg>';
+        return { svg, useWeekly };
+      }
+
+      function daRenderHourlySVG(logs, accentColor, height) {
+        // Distribute each session across the actual clock hours it spans (clamped at 24:00)
+        const hours = new Array(24).fill(0);
+        logs.forEach(l => {
+          if (l.startMin === null || l.minutes <= 0) return;
+          let cur = Math.max(0, Math.min(1440, l.startMin));
+          let rem = Math.min(l.minutes, 1440 - cur);
+          while (rem > 0 && cur < 1440) {
+            const h = Math.floor(cur / 60);
+            const nextBoundary = (h + 1) * 60;
+            const take = Math.min(rem, nextBoundary - cur);
+            if (h >= 0 && h < 24) hours[h] += take;
+            cur += take;
+            rem -= take;
+          }
+        });
+        const maxH = Math.max(30, ...hours);
+        const peakVal = Math.max(...hours);
+        const peakHour = peakVal > 0 ? hours.indexOf(peakVal) : null;
+        const W = 460, H = height || 130, padL = 10, padR = 10, padT = 10, padB = 22;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const step = plotW / 24, barW = step * 0.68;
+
+        let svg = '<svg class="da-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px;">';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="var(--border-default)" stroke-width="1"/>';
+        hours.forEach((mins, h) => {
+          const x = padL + h * step + (step - barW) / 2;
+          const bh = (mins / maxH) * plotH;
+          const y = padT + plotH - bh;
+          const fill = (peakHour === h && mins > 0) ? (accentColor || 'var(--accent-primary)') : 'var(--border-strong)';
+          svg += '<rect class="da-bar-hit" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1.5, bh).toFixed(1) + '" rx="2" fill="' + fill + '" data-da-tip="' + String(h).padStart(2, '0') + ':00台：累計 ' + daFmtHM(Math.round(mins)) + '"/>';
+          if (h % 4 === 0 || h === 23) {
+            svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" fill="var(--text-muted)" style="font-family:var(--font-mono)">' + h + '</text>';
+          }
+        });
+        svg += '</svg>';
+        return { svg, peakHour };
+      }
+
+      function daRenderWeekdaySVG(allLogs, calDates) {
+        const goalMin = daGetGoalMinutes();
+        const byDate = {};
+        allLogs.forEach(l => { byDate[l.date] = (byDate[l.date] || 0) + l.minutes; });
+        const sums = new Array(7).fill(0), counts = new Array(7).fill(0);
+        calDates.forEach(d => {
+          const dow = daGetDow(d);
+          sums[dow] += (byDate[d] || 0);
+          counts[dow] += 1;
+        });
+        const order = [1, 2, 3, 4, 5, 6, 0];
+        const labels = ['月', '火', '水', '木', '金', '土', '日'];
+        const rows = order.map((dow, i) => ({ label: labels[i], avg: counts[dow] ? Math.round(sums[dow] / counts[dow]) : 0 }));
+        const maxAvg = Math.max(goalMin, ...rows.map(r => r.avg), 60);
+        const W = 340, H = 154, padL = 28, padR = 8, padT = 12, padB = 22;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const step = plotW / 7, barW = step * 0.56;
+
+        let svg = '<svg class="da-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px;">';
+        const gy = padT + plotH - (goalMin / maxAvg) * plotH;
+        svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--status-success)" stroke-width="1" stroke-dasharray="3 3"/>';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="var(--border-default)" stroke-width="1"/>';
+        rows.forEach((r, i) => {
+          const x = padL + i * step + (step - barW) / 2;
+          const bh = (r.avg / maxAvg) * plotH;
+          const y = padT + plotH - bh;
+          const fill = r.avg >= goalMin ? 'var(--accent-primary)' : 'var(--border-strong)';
+          svg += '<rect class="da-bar-hit" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="2.5" fill="' + fill + '" data-da-tip="' + r.label + '曜平均：' + daFmtHM(r.avg) + '"/>';
+          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="10" fill="var(--text-secondary)">' + r.label + '</text>';
+        });
+        svg += '</svg>';
+        return svg;
+      }
+
+      function daRenderMaterialList(stats, opts) {
+        const { activeKey = null, clickAttr = 'data-da-jump-mat', title = '教材バランス＆鮮度' } = opts || {};
+        const sorted = stats.slice().sort((a, b) => {
+          if (daState.matSort === 'stale') {
+            const da = a.daysAgo === null ? 9999 : a.daysAgo;
+            const db = b.daysAgo === null ? 9999 : b.daysAgo;
+            return db - da;
+          }
+          return b.periodMins - a.periodMins || b.allMins - a.allMins;
+        });
+        const maxM = Math.max(1, ...sorted.map(s => s.periodMins));
+
+        return (
+          '<div class="da-panel">' +
+            '<div class="da-panel-head">' +
+              '<div class="da-panel-title">' + escapeHtml(title) + '</div>' +
+              '<div class="da-seg" style="margin-bottom:0;">' +
+                '<button class="da-seg-btn ' + (daState.matSort === 'time' ? 'active' : '') + '" type="button" data-da-sort="time">時間順</button>' +
+                '<button class="da-seg-btn ' + (daState.matSort === 'stale' ? 'active' : '') + '" type="button" data-da-sort="stale">ご無沙汰順</button>' +
+              '</div>' +
+            '</div>' +
+            (sorted.length
+              ? '<div class="da-mat-list">' + sorted.map(m => (
+                  '<div class="da-mat-row ' + (activeKey === m.key ? 'active' : '') + '" ' + clickAttr + '="' + escapeHtml(m.key) + '">' +
+                    '<div class="da-mat-top">' +
+                      '<span class="da-dot" style="background:' + escapeHtml(m.color) + ';"></span>' +
+                      '<span class="da-mat-name">' + escapeHtml(m.name) + '</span>' +
+                    '</div>' +
+                    '<div class="da-mat-right">' +
+                      daRenderStaleBadge(m.daysAgo) +
+                      '<strong class="tabular" style="font-family:var(--font-mono)">' + daFmtHM(m.periodMins) + '</strong>' +
+                      '<span class="tabular" style="font-family:var(--font-mono);color:var(--text-muted);width:30px;text-align:right;">' + m.share + '%</span>' +
+                    '</div>' +
+                    '<div class="da-bar-track"><div class="da-bar-fill" style="width:' + Math.max(m.periodMins > 0 ? 2 : 0, (m.periodMins / maxM) * 100).toFixed(1) + '%;background:' + escapeHtml(m.color) + ';"></div></div>' +
+                  '</div>'
+                )).join('') + '</div>'
+              : '<div style="padding:20px 0;text-align:center;color:var(--text-muted);font-size:12px;">教材データがありません</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      function daBuildMaterialHistoryHtml(matKey) {
+        const allLogs = daGetAllLogsNormalized();
+        const mAllLogs = allLogs.filter(l => l.matKey === matKey);
+        const q = (daState.matSearch || '').trim().toLowerCase();
+        const matched = mAllLogs.slice().reverse().filter(l => {
+          if (!q) return true;
+          return (l.memo && l.memo.toLowerCase().includes(q)) || (l.amount && l.amount.toLowerCase().includes(q)) || l.date.includes(q);
+        });
+        const shown = matched.slice(0, daState.matHistLimit);
+        const rem = matched.length - shown.length;
+
+        let html = shown.length ? shown.map(l => (
+          '<div class="da-session-item">' +
+            '<div class="da-session-top">' +
+              '<div class="da-session-left">' +
+                '<button class="da-link-btn" style="font-family:var(--font-mono)" type="button" data-da-pick-date="' + l.date + '">' + l.date + '</button>' +
+                (l.startTime ? '<span style="font-family:var(--font-mono);color:var(--text-secondary);">' + escapeHtml(l.startTime + '–' + l.endTime) + '</span>' : '') +
+              '</div>' +
+              '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                '<strong style="font-family:var(--font-mono)">' + daFmtHM(l.minutes) + '</strong>' +
+                (l.id ? '<button class="da-edit-mini" type="button" data-da-edit-log="' + escapeHtml(l.id) + '">編集</button>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="da-session-meta">' +
+              (l.amount ? '<span class="da-amount-chip">' + escapeHtml(l.amount) + '</span>' : '') +
+              '<span>' + (l.memo ? escapeHtml(l.memo) : '<span style="color:var(--text-muted)">メモなし</span>') + '</span>' +
+            '</div>' +
+          '</div>'
+        )).join('') : '<div style="padding:16px 0;text-align:center;color:var(--text-muted);font-size:12px;">一致する履歴がありません</div>';
+
+        if (rem > 0) {
+          html += '<div class="da-more-wrap"><button class="da-step-btn" type="button" data-da-more-hist="1">さらに読み込む（残り ' + rem + '件）</button></div>';
+        }
+        return { html, totalMatched: matched.length, shownCount: shown.length };
+      }
+
+      function daUpdateMaterialHistoryOnly() {
+        const listEl = document.getElementById('daMatHistoryList');
+        const countEl = document.getElementById('daMatHistoryCount');
+        if (!listEl || !daState.selectedMatKey) return;
+        const res = daBuildMaterialHistoryHtml(daState.selectedMatKey);
+        listEl.innerHTML = res.html;
+        if (countEl) {
+          countEl.textContent = '全期間 ' + res.totalMatched + '件';
+        }
+      }
+
+      function renderDeepAnalytics() {
+        const root = document.getElementById('analyticsViewRoot');
+        if (!root) return;
+
+        const today = daTodayStr();
+        const goalMin = daGetGoalMinutes();
+        const allLogs = daGetAllLogsNormalized();
+        const dates = daGetDateRange(daState.period, allLogs);
+        const dateSet = new Set(dates);
+        const periodLogs = allLogs.filter(l => dateSet.has(l.date));
+        const matStats = daComputeMaterialStats(periodLogs, allLogs);
+        const matOrder = matStats.slice().sort((a, b) => b.allMins - a.allMins).map(m => m.key);
+
+        if (!daState.selectedDate || daState.selectedDate > today) {
+          daState.selectedDate = allLogs.length ? allLogs[allLogs.length - 1].date : today;
+        }
+        if (!daState.selectedMatKey || !matStats.some(m => m.key === daState.selectedMatKey)) {
+          const top = matStats.slice().sort((a, b) => b.periodMins - a.periodMins || b.allMins - a.allMins)[0];
+          daState.selectedMatKey = top ? top.key : null;
+        }
+
+        const periodSelectorHtml = daState.subTab === 'calendar'
+          ? (
+            '<div class="da-seg" role="group" aria-label="カレンダー集計期間">' +
+              '<button class="da-seg-btn ' + (daState.calPeriod === '30d' ? 'active' : '') + '" type="button" data-da-cal-period="30d">30日</button>' +
+              '<button class="da-seg-btn ' + (daState.calPeriod === '90d' ? 'active' : '') + '" type="button" data-da-cal-period="90d">90日</button>' +
+              '<button class="da-seg-btn ' + (daState.calPeriod === '180d' ? 'active' : '') + '" type="button" data-da-cal-period="180d">180日</button>' +
+              '<button class="da-seg-btn ' + (daState.calPeriod === 'all' ? 'active' : '') + '" type="button" data-da-cal-period="all">全期間</button>' +
+            '</div>'
+          )
+          : (
+            '<div class="da-seg" role="group" aria-label="集計期間">' +
+              '<button class="da-seg-btn ' + (daState.period === '7d' ? 'active' : '') + '" type="button" data-da-period="7d">7日</button>' +
+              '<button class="da-seg-btn ' + (daState.period === '30d' ? 'active' : '') + '" type="button" data-da-period="30d">30日</button>' +
+              '<button class="da-seg-btn ' + (daState.period === '90d' ? 'active' : '') + '" type="button" data-da-period="90d">90日</button>' +
+              '<button class="da-seg-btn ' + (daState.period === 'all' ? 'active' : '') + '" type="button" data-da-period="all">全期間</button>' +
+            '</div>'
+          );
+
+        const topbar = (
+          '<div class="da-topbar">' +
+            '<div class="da-subtabs" role="tablist">' +
+              '<button class="da-subtab ' + (daState.subTab === 'overview' ? 'active' : '') + '" type="button" data-da-sub="overview">概要</button>' +
+              '<button class="da-subtab ' + (daState.subTab === 'calendar' ? 'active' : '') + '" type="button" data-da-sub="calendar">カレンダー＆習慣</button>' +
+              '<button class="da-subtab ' + (daState.subTab === 'material' ? 'active' : '') + '" type="button" data-da-sub="material">教材ドリルダウン</button>' +
+            '</div>' +
+            periodSelectorHtml +
+          '</div>'
+        );
+
+        let body = '';
+
+        if (daState.subTab === 'overview') {
+          const totalMins = periodLogs.reduce((s, l) => s + l.minutes, 0);
+          const priorEnd = daAddDays(dates[0], -1);
+          const priorStart = daAddDays(priorEnd, -(dates.length - 1));
+          const priorMins = allLogs.filter(l => l.date >= priorStart && l.date <= priorEnd).reduce((s, l) => s + l.minutes, 0);
+          const deltaPct = (daState.period !== 'all' && priorMins > 0) ? Math.round(((totalMins - priorMins) / priorMins) * 100) : null;
+
+          const byDate = {};
+          periodLogs.forEach(l => { byDate[l.date] = (byDate[l.date] || 0) + l.minutes; });
+          const activeDays = Object.keys(byDate).length;
+          const goalDays = Object.values(byDate).filter(v => v >= goalMin).length;
+          const goalRate = Math.round((goalDays / Math.max(1, dates.length)) * 100);
+          const avgDay = Math.round(totalMins / Math.max(1, dates.length));
+          const avgSes = periodLogs.length ? Math.round(totalMins / periodLogs.length) : 0;
+          const streaks = daComputeStreaks(allLogs);
+
+          const trend = daRenderTrendSVG(dates, periodLogs, { clickableDate: true, height: 174, width: 960, matOrder });
+          const hourly = daRenderHourlySVG(periodLogs, null, 134);
+          const staleTop = matStats.filter(m => m.daysAgo !== null && m.daysAgo >= 7).sort((a, b) => b.daysAgo - a.daysAgo)[0];
+
+          body = (
+            '<div class="da-summary-band">' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">期間合計学習時間</div>' +
+                '<div class="da-sb-hero tabular">' + daFmtHM(totalMins) + '</div>' +
+                '<div class="da-sb-meta">' +
+                  (deltaPct !== null ? '<span class="' + (deltaPct >= 0 ? 'da-delta-pos' : 'da-delta-neg') + ' tabular">' + (deltaPct >= 0 ? '+' : '') + deltaPct + '% 前期比</span><span>・</span>' : '') +
+                  '<span class="tabular">' + periodLogs.length + 'セッション</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">1日平均</div>' +
+                '<div class="da-sb-val tabular">' + daFmtHM(avgDay) + '</div>' +
+                '<div class="da-sb-meta tabular">実施 ' + activeDays + '/' + dates.length + '日</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">' + daFmtHM(goalMin) + '目標 達成率</div>' +
+                '<div class="da-sb-val tabular">' + goalRate + '%</div>' +
+                '<div class="da-sb-meta tabular">' + goalDays + '日達成</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">連続学習日数</div>' +
+                '<div class="da-sb-val tabular">' + streaks.current + '日</div>' +
+                '<div class="da-sb-meta tabular">最長 ' + streaks.max + '日</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">平均セッション</div>' +
+                '<div class="da-sb-val tabular">' + daFmtHM(avgSes) + '</div>' +
+                '<div class="da-sb-meta">1枠あたりの長さ</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="da-panel" style="margin-bottom:14px;">' +
+              '<div class="da-panel-head">' +
+                '<div class="da-panel-title">' + (trend.useWeekly ? '週別 学習推移（教材別積み上げ）' : '日別 学習推移（教材別積み上げ）') + '</div>' +
+                '<span class="da-panel-sub">' + (trend.useWeekly ? '長期のため週単位で集計' : '棒をクリック → カレンダーの当日詳細へ') + '</span>' +
+              '</div>' +
+              trend.svg +
+            '</div>' +
+
+            '<div class="da-grid-2">' +
+              daRenderMaterialList(matStats, { clickAttr: 'data-da-jump-mat', title: '教材バランス＆鮮度（クリックで教材詳細へ）' }) +
+              '<div class="da-panel">' +
+                '<div class="da-panel-head">' +
+                  '<div class="da-panel-title">時間帯リズム（0–23時・実時間按分）</div>' +
+                  '<span class="da-panel-sub tabular">' + (hourly.peakHour !== null ? '最集中：' + String(hourly.peakHour).padStart(2, '0') + ':00台' : '時刻データなし') + '</span>' +
+                '</div>' +
+                hourly.svg +
+                (staleTop
+                  ? '<div class="da-stale-footer"><span style="color:var(--text-secondary);">ご無沙汰の教材：<strong style="color:var(--text-primary);">' + escapeHtml(staleTop.name) + '</strong>（' + staleTop.daysAgo + '日前）</span><button class="da-pill-btn" type="button" data-da-jump-mat="' + escapeHtml(staleTop.key) + '">確認する →</button></div>'
+                  : '<div class="da-stale-footer"><span style="color:var(--text-secondary);">7日以上空いている教材はありません。</span></div>'
+                ) +
+              '</div>' +
+            '</div>'
+          );
+        } else if (daState.subTab === 'calendar') {
+          const calDates = daGetDateRange(daState.calPeriod, allLogs);
+          const calLabelMap = { '30d': '直近30日', '90d': '直近90日', '180d': '直近180日', 'all': '全期間' };
+          const calLabel = calLabelMap[daState.calPeriod] || '直近90日';
+          const byDateAll = {};
+          allLogs.forEach(l => { byDateAll[l.date] = (byDateAll[l.date] || 0) + l.minutes; });
+          const streaks = daComputeStreaks(allLogs);
+          const goalDaysCal = calDates.filter(d => (byDateAll[d] || 0) >= goalMin).length;
+          const bestEntry = Object.entries(byDateAll).sort((a, b) => b[1] - a[1])[0];
+
+          // Align heatmap rows strictly to Mon (row 0) .. Sun (row 6)
+          const startPad = (daGetDow(calDates[0]) + 6) % 7;
+          const totalSlots = startPad + calDates.length;
+          const numCols = Math.ceil(totalSlots / 7);
+          const monthLabels = new Array(numCols).fill('');
+          let lastMonth = '';
+          calDates.forEach((d, idx) => {
+            const col = Math.floor((startPad + idx) / 7);
+            const ym = d.slice(0, 7);
+            if (ym !== lastMonth && !monthLabels[col]) {
+              monthLabels[col] = Number(d.slice(5, 7)) + '月';
+              lastMonth = ym;
+            }
+          });
+          const monthRowHtml = monthLabels.map(lbl => '<span class="da-hm-month-lbl">' + escapeHtml(lbl) + '</span>').join('');
+
+          const spacerCells = new Array(startPad).fill('<div class="da-hm-spacer" aria-hidden="true"></div>').join('');
+          const hmCells = spacerCells + calDates.map(d => {
+            const mins = byDateAll[d] || 0;
+            let bg = 'var(--heat-0)';
+            if (mins > 0) {
+              const ratio = mins / goalMin;
+              if (ratio < 0.35) bg = 'var(--heat-1)';
+              else if (ratio < 0.7) bg = 'var(--heat-2)';
+              else if (ratio < 1.0) bg = 'var(--heat-3)';
+              else bg = 'var(--heat-4)';
+            }
+            const goalCls = mins >= goalMin ? ' goal-dot' : '';
+            const selCls = daState.selectedDate === d ? ' selected' : '';
+            const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+            const tip = d + ' (' + dowNames[daGetDow(d)] + ')：' + (mins ? daFmtHM(mins) : '記録なし') + (mins >= goalMin ? '（目標達成）' : '');
+            return '<button class="da-hm-cell' + goalCls + selCls + '" type="button" style="background:' + bg + ';" data-da-pick-date="' + d + '" data-da-tip="' + escapeHtml(tip) + '"></button>';
+          }).join('');
+
+          const dayLogs = allLogs.filter(l => l.date === daState.selectedDate);
+          const dayBreaks = (state.breaks || []).filter(b => b && b.date === daState.selectedDate && Number(b.minutes) > 0);
+          const dayTotal = dayLogs.reduce((s, l) => s + l.minutes, 0);
+          const dowNames = ['日', '月', '火', '水', '木', '金', '土'];
+          const dow = dowNames[daGetDow(daState.selectedDate)];
+          const isNextDisabled = daState.selectedDate >= today;
+
+          const tlStudySegs = dayLogs.filter(l => l.startMin !== null).map(l => {
+            const left = (l.startMin / 1440) * 100;
+            const width = Math.min(100 - left, Math.max(0.8, (l.minutes / 1440) * 100));
+            return '<div class="da-mini-seg" style="left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%;background:' + escapeHtml(l.matColor) + ';" data-da-tip="' + escapeHtml(l.startTime + '–' + l.endTime + ' ' + l.matName + ' (' + daFmtHM(l.minutes) + ')') + '"></div>';
+          }).join('');
+
+          const tlBreakSegs = dayBreaks.map(b => {
+            const sm = daParseStartMin(b.startTime);
+            if (sm === null) return '';
+            const left = (sm / 1440) * 100;
+            const width = Math.min(100 - left, Math.max(0.8, (Number(b.minutes) / 1440) * 100));
+            return '<div class="da-mini-seg is-break" style="left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%;" data-da-tip="' + escapeHtml('休憩 ' + (b.startTime || '') + '–' + (b.endTime || '') + ' (' + daFmtHM(b.minutes) + ')') + '"></div>';
+          }).join('');
+
+          body = (
+            '<div class="da-summary-band cols-4">' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">現在の連続学習</div>' +
+                '<div class="da-sb-hero tabular">' + streaks.current + '日</div>' +
+                '<div class="da-sb-meta tabular">最長記録 ' + streaks.max + '日</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">' + calLabel + 'の目標達成</div>' +
+                '<div class="da-sb-val tabular">' + goalDaysCal + '日</div>' +
+                '<div class="da-sb-meta tabular">目標 ' + daFmtHM(goalMin) + ' / 日</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">ベスト学習日（全期間）</div>' +
+                '<div class="da-sb-val tabular">' + (bestEntry ? daFmtHM(bestEntry[1]) : '0m') + '</div>' +
+                '<div class="da-sb-meta" style="font-family:var(--font-mono)">' + (bestEntry ? bestEntry[0] : '—') + '</div>' +
+              '</div>' +
+              '<div class="da-sb-cell">' +
+                '<div class="da-sb-label">選択中の日付</div>' +
+                '<div class="da-sb-val" style="font-family:var(--font-mono)">' + daState.selectedDate.slice(5) + '</div>' +
+                '<div class="da-sb-meta tabular">' + daFmtHM(dayTotal) + '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="da-panel" style="margin-bottom:14px;">' +
+              '<div class="da-panel-head">' +
+                '<div class="da-panel-title">' + calLabel + ' 学習カレンダーヒートマップ</div>' +
+                '<span class="da-panel-sub" style="font-family:var(--font-mono)">' + calDates[0] + ' 〜 ' + calDates[calDates.length - 1] + '</span>' +
+              '</div>' +
+              '<div class="da-hm-wrap">' +
+                '<div class="da-hm-board">' +
+                  '<div class="da-hm-months">' + monthRowHtml + '</div>' +
+                  '<div class="da-hm-dows" aria-hidden="true"><span>月</span><span></span><span>水</span><span></span><span>金</span><span></span><span>日</span></div>' +
+                  '<div class="da-hm-grid">' + hmCells + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;">' +
+                '<span class="da-panel-sub">セルをクリックすると当日のタイムライン・記録を表示</span>' +
+                '<div class="da-hm-legend"><span>少</span><span class="da-hm-swatch" style="background:var(--heat-0);border:1px solid var(--border-default)"></span><span class="da-hm-swatch" style="background:var(--heat-1)"></span><span class="da-hm-swatch" style="background:var(--heat-2)"></span><span class="da-hm-swatch" style="background:var(--heat-3)"></span><span class="da-hm-swatch" style="background:var(--heat-4)"></span><span>多</span><span style="margin-left:6px;display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--heat-goal);display:inline-block;"></span>目標達成</span></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="da-grid-2">' +
+              '<div class="da-panel">' +
+                '<div class="da-panel-head">' +
+                  '<div class="da-panel-title">選択日のタイムライン＆記録</div>' +
+                  '<div style="display:flex;gap:4px;"><button class="da-step-btn" type="button" data-da-step-date="-1">前日</button><button class="da-step-btn" type="button" data-da-step-date="1"' + (isNextDisabled ? ' disabled' : '') + '>翌日</button></div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+                  '<strong style="font-family:var(--font-mono);font-size:14px;">' + daState.selectedDate + ' (' + dow + ')</strong>' +
+                  '<span class="da-badge ' + (dayTotal >= goalMin ? 'da-badge-ok' : 'da-badge-neutral') + ' tabular">' + daFmtHM(dayTotal) + '</span>' +
+                '</div>' +
+                '<div class="da-mini-tl">' + tlBreakSegs + tlStudySegs + '</div>' +
+                '<div class="da-mini-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>' +
+                '<div class="da-session-list">' +
+                  (dayLogs.length ? dayLogs.map(l => (
+                    '<div class="da-session-item">' +
+                      '<div class="da-session-top">' +
+                        '<div class="da-session-left">' +
+                          '<span class="da-dot" style="background:' + escapeHtml(l.matColor) + '"></span>' +
+                          '<button class="da-link-btn" type="button" data-da-jump-mat="' + escapeHtml(l.matKey) + '">' + escapeHtml(l.matName) + '</button>' +
+                        '</div>' +
+                        '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+                          '<span style="font-family:var(--font-mono);color:var(--text-secondary);">' + (l.startTime ? escapeHtml(l.startTime + '–' + l.endTime) + ' ' : '') + '<strong style="color:var(--text-primary);margin-left:4px;">' + daFmtHM(l.minutes) + '</strong></span>' +
+                          (l.id ? '<button class="da-edit-mini" type="button" data-da-edit-log="' + escapeHtml(l.id) + '">編集</button>' : '') +
+                        '</div>' +
+                      '</div>' +
+                      ((l.amount || l.memo)
+                        ? '<div class="da-session-meta">' + (l.amount ? '<span class="da-amount-chip">' + escapeHtml(l.amount) + '</span>' : '') + (l.memo ? '<span>' + escapeHtml(l.memo) + '</span>' : '') + '</div>'
+                        : '') +
+                    '</div>'
+                  )).join('') : '<div style="padding:18px 0;text-align:center;color:var(--text-muted);font-size:12px;">この日の学習記録はありません</div>') +
+                '</div>' +
+              '</div>' +
+              '<div class="da-panel">' +
+                '<div class="da-panel-head">' +
+                  '<div class="da-panel-title">曜日別の平均学習時間（' + calLabel + '）</div>' +
+                  '<span class="da-panel-sub">緑点線＝目標 ' + daFmtHM(goalMin) + '</span>' +
+                '</div>' +
+                daRenderWeekdaySVG(allLogs, calDates) +
+              '</div>' +
+            '</div>'
+          );
+        } else {
+          // Material Drilldown (C)
+          const sel = matStats.find(m => m.key === daState.selectedMatKey) || matStats[0];
+          let rightPane = '<div class="da-panel" style="padding:28px;text-align:center;color:var(--text-muted);font-size:13px;">教材を選択すると詳細分析が表示されます</div>';
+          if (sel) {
+            const mPeriodLogs = periodLogs.filter(l => l.matKey === sel.key);
+            const trend = daRenderTrendSVG(dates, mPeriodLogs, { singleColor: sel.color, clickableDate: true, height: 146, width: 660, matOrder });
+            const hourly = daRenderHourlySVG(mPeriodLogs, sel.color, 118);
+            const histObj = daBuildMaterialHistoryHtml(sel.key);
+
+            rightPane = (
+              '<div style="display:flex;flex-direction:column;gap:14px;">' +
+                '<div class="da-panel">' +
+                  '<div class="da-panel-head">' +
+                    '<div class="da-panel-title">' +
+                      '<span class="da-dot" style="background:' + escapeHtml(sel.color) + ';width:10px;height:10px;"></span>' +
+                      '<span>' + escapeHtml(sel.name) + '</span>' +
+                      daRenderStaleBadge(sel.daysAgo) +
+                    '</div>' +
+                    '<span class="da-panel-sub tabular">期間 ' + daFmtHM(sel.periodMins) + '（' + sel.periodSessions + '回） / 全期間累計 ' + daFmtHM(sel.allMins) + '</span>' +
+                  '</div>' +
+                  trend.svg +
+                '</div>' +
+                '<div class="da-panel">' +
+                  '<div class="da-panel-head">' +
+                    '<div class="da-panel-title">この教材の時間帯リズム（実時間按分）</div>' +
+                    '<span class="da-panel-sub tabular">' + (hourly.peakHour !== null ? '最集中：' + String(hourly.peakHour).padStart(2, '0') + ':00台' : '時刻データなし') + '</span>' +
+                  '</div>' +
+                  hourly.svg +
+                '</div>' +
+                '<div class="da-panel">' +
+                  '<div class="da-panel-head">' +
+                    '<div class="da-panel-title">学習量・メモ履歴 <span id="daMatHistoryCount" class="da-panel-sub tabular">全期間 ' + histObj.totalMatched + '件</span></div>' +
+                    '<input class="da-search" type="search" placeholder="メモ・学習量・日付を検索..." value="' + escapeHtml(daState.matSearch) + '" data-da-mat-search="1">' +
+                  '</div>' +
+                  '<div id="daMatHistoryList" class="da-session-list">' + histObj.html + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+
+          body = (
+            '<div class="da-c-split">' +
+              daRenderMaterialList(matStats, { activeKey: daState.selectedMatKey, clickAttr: 'data-da-select-mat', title: '教材一覧（鮮度・時間）' }) +
+              rightPane +
+            '</div>'
+          );
+        }
+
+        root.innerHTML = topbar + body;
+      }
+
+      function updateHeaderLiveTimerPill() {
+        const pill = document.getElementById('headerLiveTimerPill');
+        const txt = document.getElementById('headerLiveTimerText');
+        if (!pill || !txt) return;
+        const isBreak = Boolean(state.breakTimer && state.breakTimer.active);
+        const isTimer = Boolean(state.timer && state.timer.active);
+        const show = (daState.activeView === 'analytics') && (isBreak || isTimer);
+        pill.classList.toggle('hidden', !show);
+        if (!show) return;
+        pill.classList.toggle('is-break', isBreak);
+        pill.classList.toggle('is-paused', !isBreak && Boolean(state.timer.paused));
+        const ms = isBreak ? getBreakElapsedMs() : getElapsedMs();
+        const t = splitHMS(ms);
+        txt.textContent = (isBreak ? '休憩 ' : '') + t.full;
+      }
+
+      function setMainView(viewName) {
+        daState.activeView = viewName === 'analytics' ? 'analytics' : 'timer';
+        const ws = document.getElementById('timerWorkspace');
+        const av = document.getElementById('analyticsView');
+        const tBtn = document.getElementById('navTimerViewBtn');
+        const aBtn = document.getElementById('navAnalyticsViewBtn');
+        const isAnalytics = daState.activeView === 'analytics';
+        document.body.classList.toggle('is-analytics-view', isAnalytics);
+        if (ws) ws.classList.toggle('hidden', isAnalytics);
+        if (av) av.classList.toggle('hidden', !isAnalytics);
+        if (tBtn) { tBtn.classList.toggle('active', !isAnalytics); tBtn.setAttribute('aria-selected', String(!isAnalytics)); }
+        if (aBtn) { aBtn.classList.toggle('active', isAnalytics); aBtn.setAttribute('aria-selected', String(isAnalytics)); }
+        if (daTipEl) daTipEl.style.display = 'none';
+        updateHeaderLiveTimerPill();
+        if (isAnalytics) renderDeepAnalytics();
+      }
+
+      // Wire Deep Analytics Events
+      const navTimerBtn = document.getElementById('navTimerViewBtn');
+      const navAnalyticsBtn = document.getElementById('navAnalyticsViewBtn');
+      const livePillBtn = document.getElementById('headerLiveTimerPill');
+      if (navTimerBtn) navTimerBtn.addEventListener('click', function () { setMainView('timer'); });
+      if (navAnalyticsBtn) navAnalyticsBtn.addEventListener('click', function () { setMainView('analytics'); });
+      if (livePillBtn) livePillBtn.addEventListener('click', function () { setMainView('timer'); });
+
+      const daRootEl = document.getElementById('analyticsViewRoot');
+      const daTipEl = document.getElementById('daTooltip');
+      let daIsComposing = false;
+
+      if (daRootEl) {
+        daRootEl.addEventListener('click', function (e) {
+          const el = e.target.closest('button, [data-da-pick-date], [data-da-jump-mat], [data-da-select-mat]');
+          if (!el) return;
+          if (el.disabled) return;
+          if (el.dataset.daSub) { daState.subTab = el.dataset.daSub; renderDeepAnalytics(); return; }
+          if (el.dataset.daPeriod) { daState.period = el.dataset.daPeriod; renderDeepAnalytics(); return; }
+          if (el.dataset.daCalPeriod) { daState.calPeriod = el.dataset.daCalPeriod; renderDeepAnalytics(); return; }
+          if (el.dataset.daSort) { daState.matSort = el.dataset.daSort; renderDeepAnalytics(); return; }
+          if (el.dataset.daSelectMat) {
+            if (daState.selectedMatKey !== el.dataset.daSelectMat) {
+              daState.selectedMatKey = el.dataset.daSelectMat;
+              daState.matSearch = '';
+              daState.matHistLimit = 40;
+            }
+            renderDeepAnalytics();
+            return;
+          }
+          if (el.dataset.daJumpMat) {
+            if (daState.selectedMatKey !== el.dataset.daJumpMat) {
+              daState.selectedMatKey = el.dataset.daJumpMat;
+              daState.matSearch = '';
+              daState.matHistLimit = 40;
+            }
+            daState.subTab = 'material';
+            renderDeepAnalytics();
+            return;
+          }
+          if (el.dataset.daPickDate) {
+            daState.selectedDate = el.dataset.daPickDate;
+            daState.subTab = 'calendar';
+            renderDeepAnalytics();
+            return;
+          }
+          if (el.dataset.daStepDate) {
+            const delta = Number(el.dataset.daStepDate);
+            const next = daAddDays(daState.selectedDate || daTodayStr(), delta);
+            if (next <= daTodayStr()) {
+              daState.selectedDate = next;
+              renderDeepAnalytics();
+            }
+            return;
+          }
+          if (el.dataset.daEditLog) {
+            openEditLogModal(el.dataset.daEditLog);
+            return;
+          }
+          if (el.dataset.daMoreHist) {
+            daState.matHistLimit += 40;
+            daUpdateMaterialHistoryOnly();
+            return;
+          }
+        });
+
+        daRootEl.addEventListener('compositionstart', function (e) {
+          if (e.target && e.target.matches('[data-da-mat-search]')) daIsComposing = true;
+        });
+
+        daRootEl.addEventListener('compositionend', function (e) {
+          if (e.target && e.target.matches('[data-da-mat-search]')) {
+            daIsComposing = false;
+            daState.matSearch = e.target.value;
+            daState.matHistLimit = 40;
+            daUpdateMaterialHistoryOnly();
+          }
+        });
+
+        daRootEl.addEventListener('input', function (e) {
+          if (e.target && e.target.matches('[data-da-mat-search]')) {
+            if (daIsComposing || e.isComposing) return;
+            daState.matSearch = e.target.value;
+            daState.matHistLimit = 40;
+            daUpdateMaterialHistoryOnly();
+          }
+        });
+
+        daRootEl.addEventListener('mousemove', function (e) {
+          if (!daTipEl) return;
+          const t = e.target.closest('[data-da-tip]');
+          if (!t) { daTipEl.style.display = 'none'; return; }
+          daTipEl.textContent = t.dataset.daTip;
+          daTipEl.style.display = 'block';
+          const tipW = daTipEl.offsetWidth || 160;
+          const tipH = daTipEl.offsetHeight || 28;
+          const left = Math.max(8, Math.min(window.innerWidth - tipW - 12, e.clientX + 12));
+          const top = Math.max(8, e.clientY - tipH - 10);
+          daTipEl.style.left = left + 'px';
+          daTipEl.style.top = top + 'px';
+        });
+
+        daRootEl.addEventListener('mouseleave', function () {
+          if (daTipEl) daTipEl.style.display = 'none';
+        });
+      }
+
+      const analyticsViewEl = document.getElementById('analyticsView');
+      if (analyticsViewEl) {
+        analyticsViewEl.addEventListener('scroll', function () {
+          if (daTipEl) daTipEl.style.display = 'none';
+        }, { passive: true });
+      }
 
       // Init
       initAnalogDial();
